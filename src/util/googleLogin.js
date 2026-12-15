@@ -108,7 +108,8 @@ export const removeGoogleTokenAndLogout = async () => {
   try {
     await userApi.postLogout()
   } catch (e) {
-    console.error('BE 로그아웃 실패:', e)
+    window.alert('BE 로그아웃 실패')
+    throw e
   } finally {
     localStorage.removeItem(ACCOUNT_BOOK_ACCESS_TOKEN)
   }

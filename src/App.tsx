@@ -47,13 +47,10 @@ function App() {
         throw new Error('토큰을 받을 수 없습니다')
       }
     } catch (error) {
-      const response = (error as AxiosError<{ error: string }>).response
-      window.alert(
-        response?.status === 403
-          ? '허가된 이메일만 로그인이 가능합니다.'
-          : '구글 로그인에 실패했습니다. 다시 시도해 주세요.',
-      )
-      return false
+      const status = (error as AxiosError).response?.status
+      console.error('구글 로그인 실패:', status)
+      // Axios errors can contain the Google credential in the request body.
+      throw new Error('구글 로그인 실패')
     }
   }
 
