@@ -106,11 +106,11 @@ export const logoutGoogle = () => {
 // 구글 토큰과 로그아웃 처리
 export const removeGoogleTokenAndLogout = async () => {
   try {
-    localStorage.removeItem(ACCOUNT_BOOK_ACCESS_TOKEN)
     await userApi.postLogout()
   } catch (e) {
-    window.alert('BE 로그아웃 실패')
-    throw e
+    console.error('BE 로그아웃 실패:', e)
+  } finally {
+    localStorage.removeItem(ACCOUNT_BOOK_ACCESS_TOKEN)
   }
   try {
     await logoutGoogle()

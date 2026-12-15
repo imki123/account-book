@@ -1,4 +1,3 @@
-import Axios, { AxiosResponse } from 'axios'
 import { axiosInstance } from './axiosInstance'
 
 interface LoginResponse {
@@ -14,11 +13,11 @@ export const userApi = {
   getUser: () => {
     return axiosInstance.get('/user/')
   },
-  postLogin: (user: { username: string; email: string }) => {
-    return axiosInstance.post<LoginResponse>('/user/login', user)
+  postLogin: (credential: string) => {
+    return axiosInstance.post<LoginResponse>('/user/login', { credential })
   },
   postCheckToken: () => {
-    return axiosInstance.post<LoginResponse>('/user/checkToken')
+    return axiosInstance.post<LoginResponse | false>('/user/checkToken')
   },
   postLogout: () => {
     return axiosInstance.post('/user/logout')

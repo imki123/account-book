@@ -35,15 +35,7 @@ function App() {
   // 구글 로그인 함수
   async function loginGoogle(credential: string) {
     try {
-      // JWT 토큰을 디코딩하여 사용자 정보 추출
-      const payload = JSON.parse(atob(credential.split('.')[1]))
-
-      const user = {
-        username: payload.name,
-        email: payload.email,
-      }
-
-      const loginResponse = await userApi.postLogin(user)
+      const loginResponse = await userApi.postLogin(credential)
 
       if (loginResponse.data.token) {
         localStorage.setItem(
@@ -55,8 +47,13 @@ function App() {
         throw new Error('토큰을 받을 수 없습니다')
       }
     } catch (error) {
-      console.error('구글 로그인 실패:', error)
-      throw error
+      const response = (error as AxiosError<{ error: string }>).response
+      window.alert(
+        response?.status === 403
+          ? '허가된 이메일만 로그인이 가능합니다.'
+          : '구글 로그인에 실패했습니다. 다시 시도해 주세요.',
+      )
+      return false
     }
   }
 
@@ -100,7 +97,7 @@ function App() {
           )
         }
 
-        setHasToken(!!checkedToken.data.token)
+        setHasToken(Boolean(checkedToken.data && checkedToken.data.token))
         if (checkedToken.data) {
           const user = await userApi.getUser()
           setUsername(user.data.username)
@@ -112,6 +109,7 @@ function App() {
             navigate(location.pathname, { replace: true })
           }
         } else {
+          localStorage.removeItem(ACCOUNT_BOOK_ACCESS_TOKEN)
           if (location.pathname === '/login') {
             return
           }
